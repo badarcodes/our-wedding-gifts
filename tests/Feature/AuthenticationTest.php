@@ -17,8 +17,8 @@ class AuthenticationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('users', 2);
-        $this->assertDatabaseHas('users', ['email' => 'pria@ourweddinggifts.com']);
-        $this->assertDatabaseHas('users', ['email' => 'wanita@ourweddinggifts.com']);
+        $this->assertDatabaseHas('users', ['username' => 'Badar']);
+        $this->assertDatabaseHas('users', ['username' => 'Riri']);
     }
 
     public function test_login_screen_can_be_rendered_and_registration_is_unavailable(): void
@@ -26,19 +26,20 @@ class AuthenticationTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Our Wedding Gifts')
+            ->assertSee('Username')
             ->assertDontSee('Daftar');
 
         $this->get('/register')->assertNotFound();
         $this->post('/register')->assertNotFound();
     }
 
-    public function test_first_seeded_user_can_login_and_access_dashboard(): void
+    public function test_badar_can_login_and_access_dashboard(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $response = $this->post('/login', [
-            'email' => 'pria@ourweddinggifts.com',
-            'password' => 'seserahan123',
+            'username' => 'Badar',
+            'password' => 'Nikah2028!',
         ]);
 
         $this->assertAuthenticated();
@@ -46,17 +47,17 @@ class AuthenticationTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Mempelai Pria')
+            ->assertSee('Badar')
             ->assertSee('Our Wedding Gifts');
     }
 
-    public function test_second_seeded_user_can_login_and_access_dashboard(): void
+    public function test_riri_can_login_and_access_dashboard(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $response = $this->post('/login', [
-            'email' => 'wanita@ourweddinggifts.com',
-            'password' => 'seserahan123',
+            'username' => 'Riri',
+            'password' => 'Nikah2028!',
         ]);
 
         $this->assertAuthenticated();
@@ -64,7 +65,7 @@ class AuthenticationTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Mempelai Wanita')
+            ->assertSee('Riri')
             ->assertSee('Our Wedding Gifts');
     }
 
@@ -73,19 +74,19 @@ class AuthenticationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $response = $this->from('/login')->post('/login', [
-            'email' => 'pria@ourweddinggifts.com',
+            'username' => 'Badar',
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
         $response->assertRedirect('/login');
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrors('username');
     }
 
     public function test_authenticated_user_is_redirected_away_from_login(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $user = User::where('email', 'pria@ourweddinggifts.com')->firstOrFail();
+        $user = User::where('username', 'Badar')->firstOrFail();
 
         $this->actingAs($user)
             ->get('/login')
@@ -95,7 +96,7 @@ class AuthenticationTest extends TestCase
     public function test_authenticated_user_can_logout(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $user = User::where('email', 'wanita@ourweddinggifts.com')->firstOrFail();
+        $user = User::where('username', 'Riri')->firstOrFail();
 
         $response = $this->actingAs($user)->post('/logout');
 

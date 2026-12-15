@@ -24,20 +24,19 @@ class LoginController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid.',
+            'username.required' => 'Username wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withErrors([
-                    'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
+                    'username' => 'Username atau kata sandi yang Anda masukkan tidak sesuai.',
                 ])
-                ->onlyInput('email');
+                ->onlyInput('username');
         }
 
         $request->session()->regenerate();

@@ -40,18 +40,18 @@
                 @csrf
 
                 <div>
-                    <label for="email" class="block text-xs font-medium uppercase tracking-wider text-[#6E655E] mb-2">
-                        Email
+                    <label for="username" class="block text-xs font-medium uppercase tracking-wider text-[#6E655E] mb-2">
+                        Username
                     </label>
                     <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value="{{ old('email') }}"
+                        id="username"
+                        name="username"
+                        type="text"
+                        value="{{ old('username') }}"
                         required
                         autofocus
-                        autocomplete="email"
-                        placeholder="nama@ourweddinggifts.com"
+                        autocomplete="username"
+                        placeholder="Masukkan username"
                         class="w-full rounded-xl border border-[#DDD4C8] bg-[#FAF8F5]/60 px-4 py-2.5 text-sm text-[#26211E] placeholder-[#A39A92] transition focus:border-[#9A7B56] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A7B56]/15"
                     >
                 </div>

@@ -14,26 +14,23 @@ class UserSeeder extends Seeder
     {
         $accounts = [
             [
-                'name' => 'Mempelai Pria',
-                'email' => 'pria@ourweddinggifts.com',
-                'password' => 'seserahan123',
-                'email_verified_at' => now(),
+                'name' => 'Badar',
+                'username' => 'Badar',
+                'password' => 'Nikah2028!',
             ],
             [
-                'name' => 'Mempelai Wanita',
-                'email' => 'wanita@ourweddinggifts.com',
-                'password' => 'seserahan123',
-                'email_verified_at' => now(),
+                'name' => 'Riri',
+                'username' => 'Riri',
+                'password' => 'Nikah2028!',
             ],
         ];
 
         foreach ($accounts as $account) {
             User::updateOrCreate(
-                ['email' => $account['email']],
+                ['username' => $account['username']],
                 [
                     'name' => $account['name'],
                     'password' => $account['password'],
-                    'email_verified_at' => $account['email_verified_at'],
                 ]
             );
         }

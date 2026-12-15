@@ -22,7 +22,7 @@
         <div class="flex items-center gap-4">
             <div class="hidden sm:block text-right">
                 <p class="text-sm font-medium text-[#26211E]">{{ auth()->user()->name }}</p>
-                <p class="text-xs text-[#6E655E]">{{ auth()->user()->email }}</p>
+                <p class="text-xs text-[#6E655E]">{{ '@' . auth()->user()->username }}</p>
             </div>
 
             <form method="POST" action="{{ route('logout') }}">
@@ -63,7 +63,7 @@
             <div class="rounded-xl border border-[#EFEAE3] bg-[#FAF8F5]/70 p-5">
                 <p class="text-xs font-medium uppercase tracking-wider text-[#8B8179]">Akun Aktif</p>
                 <p class="mt-1.5 text-base font-medium text-[#26211E]">{{ auth()->user()->name }}</p>
-                <p class="mt-0.5 text-sm text-[#6E655E]">{{ auth()->user()->email }}</p>
+                <p class="mt-0.5 text-sm text-[#6E655E]">Username: {{ auth()->user()->username }}</p>
             </div>
 
             <div class="rounded-xl border border-[#EFEAE3] bg-[#FAF8F5]/70 p-5">
