@@ -18,9 +18,14 @@
                     <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
                 </svg>
             </span>
-            <span class="font-serif text-xl font-semibold tracking-tight text-[#26211E]">
-                {{ config('app.name', 'Our Wedding Gifts') }}
-            </span>
+            <div>
+                <span class="block font-serif text-xl font-semibold leading-none tracking-tight text-[#26211E]">
+                    {{ config('app.name', 'Our Wedding Gifts') }}
+                </span>
+                <span class="mt-0.5 block text-[11px] font-medium tracking-wider text-[#9A7B56]">
+                    Badar &amp; Riri
+                </span>
+            </div>
         </a>
 
         <div class="flex items-center gap-3 sm:gap-4">
@@ -51,7 +56,7 @@
     {{-- Page Title & CTA --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-medium uppercase tracking-widest text-[#9A7B56]">Seserahan Pernikahan</p>
+            <p class="text-xs font-medium uppercase tracking-widest text-[#9A7B56]">Seserahan Pernikahan · Badar &amp; Riri</p>
             <h1 class="mt-1 font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#26211E]">
                 Daftar Barang Seserahan
             </h1>
@@ -172,7 +177,7 @@
 
 <footer class="border-t border-[#EFEAE3] py-6">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center text-xs text-[#8B8179]">
-        &copy; {{ date('Y') }} {{ config('app.name', 'Our Wedding Gifts') }}
+        &copy; {{ date('Y') }} {{ config('app.name', 'Our Wedding Gifts') }} · Badar &amp; Riri
     </div>
 </footer>
 

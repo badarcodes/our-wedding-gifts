@@ -19,6 +19,9 @@
                 <h1 class="font-serif text-3xl font-semibold tracking-tight text-[#26211E]">
                     {{ config('app.name', 'Our Wedding Gifts') }}
                 </h1>
+                <p class="mt-1 font-serif text-lg font-medium tracking-wide text-[#9A7B56]">
+                    Badar &amp; Riri
+                </p>
                 <p class="mt-2 text-sm text-[#6E655E]">
                     Silakan masuk untuk mengakses catatan seserahan
                 </p>
@@ -113,7 +116,7 @@
         </div>
 
         <p class="mt-6 text-center text-xs text-[#8B8179]">
-            &copy; {{ date('Y') }} {{ config('app.name', 'Our Wedding Gifts') }}
+            &copy; {{ date('Y') }} {{ config('app.name', 'Our Wedding Gifts') }} · Badar &amp; Riri
         </p>
     </div>
 </main>
