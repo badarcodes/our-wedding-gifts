@@ -20,14 +20,23 @@ class Gift extends Model
         self::STATUS_BOUGHT,
     ];
 
-    public const SUGGESTED_CATEGORIES = [
-        'Pakaian & Busana',
-        'Sepatu & Tas',
-        'Perhiasan & Jam',
-        'Skincare & Kosmetik',
+    public const CATEGORIES = [
         'Perlengkapan Ibadah',
-        'Perlengkapan Tidur',
-        'Lainnya',
+        'Skincare',
+        'Makeup',
+        'Body Care',
+        'Parfum',
+        'Pakaian',
+        'Pakaian Dalam',
+        'Tas & Dompet',
+        'Sepatu & Sandal',
+        'Perhiasan & Aksesori',
+        'Perlengkapan Mandi',
+        'Perlengkapan Pria',
+        'Makanan & Buah-buahan',
+        'Perlengkapan Rumah Tangga',
+        'Mahar',
+        'Lain-lain',
     ];
 
     protected $fillable = [

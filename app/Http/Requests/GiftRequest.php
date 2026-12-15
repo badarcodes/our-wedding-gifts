@@ -28,7 +28,7 @@ class GiftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:100', Rule::in(Gift::CATEGORIES)],
             'detail' => ['required', 'string', 'max:255'],
             'status' => ['required', 'string', Rule::in(Gift::STATUSES)],
             'brand' => ['nullable', 'string', 'max:150'],
@@ -42,7 +42,8 @@ class GiftRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category.required' => 'Kategori barang wajib diisi.',
+            'category.required' => 'Kategori barang wajib dipilih.',
+            'category.in' => 'Kategori barang yang dipilih tidak valid.',
             'category.max' => 'Kategori maksimal 100 karakter.',
             'detail.required' => 'Detail barang wajib diisi.',
             'detail.max' => 'Detail barang maksimal 255 karakter.',

@@ -57,21 +57,19 @@
                     <label for="gift-category" class="block text-xs font-medium uppercase tracking-wider text-[#6E655E] mb-1.5">
                         Kategori <span class="text-[#B54B4B]">*</span>
                     </label>
-                    <input
+                    <select
                         id="gift-category"
                         name="category"
-                        type="text"
-                        list="category-suggestions"
-                        value="{{ old('category') }}"
                         required
-                        placeholder="Misal: Sepatu & Tas"
-                        class="w-full rounded-xl border border-[#DDD4C8] bg-[#FAF8F5]/60 px-3.5 py-2.5 text-sm text-[#26211E] placeholder-[#A39A92] focus:border-[#9A7B56] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A7B56]/15"
+                        class="w-full rounded-xl border border-[#DDD4C8] bg-[#FAF8F5]/60 px-3.5 py-2.5 text-sm text-[#26211E] focus:border-[#9A7B56] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A7B56]/15"
                     >
-                    <datalist id="category-suggestions">
-                        @foreach ($suggestedCategories as $categoryOption)
-                            <option value="{{ $categoryOption }}"></option>
+                        <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih kategori...</option>
+                        @foreach ($categories as $categoryOption)
+                            <option value="{{ $categoryOption }}" {{ old('category') === $categoryOption ? 'selected' : '' }}>
+                                {{ $categoryOption }}
+                            </option>
                         @endforeach
-                    </datalist>
+                    </select>
                 </div>
 
                 <div>

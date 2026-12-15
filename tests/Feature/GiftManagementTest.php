@@ -15,7 +15,7 @@ class GiftManagementTest extends TestCase
     public function test_guest_cannot_access_gift_endpoints(): void
     {
         $gift = Gift::create([
-            'category' => 'Sepatu & Tas',
+            'category' => 'Sepatu & Sandal',
             'detail' => 'Sepatu hak rendah',
             'status' => Gift::STATUS_NOT_BOUGHT,
             'budget' => 750000,
@@ -28,14 +28,14 @@ class GiftManagementTest extends TestCase
         $this->delete("/gifts/{$gift->id}")->assertRedirect(route('login'));
     }
 
-    public function test_dashboard_renders_all_nine_required_table_columns(): void
+    public function test_dashboard_renders_all_nine_required_table_columns_and_all_category_options(): void
     {
         $this->seed(DatabaseSeeder::class);
         $badar = User::where('username', 'Badar')->firstOrFail();
 
         Gift::create([
             'user_id' => $badar->id,
-            'category' => 'Perhiasan & Jam',
+            'category' => 'Perhiasan & Aksesori',
             'detail' => 'Jam tangan couple',
             'status' => Gift::STATUS_IN_PROGRESS,
             'brand' => 'Seiko',
@@ -60,6 +60,10 @@ class GiftManagementTest extends TestCase
             ->assertSee('Seiko')
             ->assertSee('Rp 3.500.000')
             ->assertSee('Rp 3.250.000');
+
+        foreach (Gift::CATEGORIES as $category) {
+            $response->assertSee($category);
+        }
     }
 
     public function test_both_users_can_create_edit_toggle_and_delete_shared_items(): void
@@ -135,13 +139,58 @@ class GiftManagementTest extends TestCase
         $this->assertDatabaseCount('gifts', 0);
     }
 
+    public function test_items_are_grouped_into_their_respective_categories_in_canonical_order(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $badar = User::where('username', 'Badar')->firstOrFail();
+        $riri = User::where('username', 'Riri')->firstOrFail();
+
+        // Add Mahar first, then Skincare, then another Mahar, then Perlengkapan Ibadah
+        $this->actingAs($badar)->post('/gifts', [
+            'category' => 'Mahar',
+            'detail' => 'Logam mulia 10 gram',
+            'status' => Gift::STATUS_NOT_BOUGHT,
+            'budget' => 15000000,
+        ]);
+        $this->actingAs($riri)->post('/gifts', [
+            'category' => 'Skincare',
+            'detail' => 'Serum wajah',
+            'status' => Gift::STATUS_NOT_BOUGHT,
+            'budget' => 350000,
+        ]);
+        $this->actingAs($riri)->post('/gifts', [
+            'category' => 'Mahar',
+            'detail' => 'Uang tunai hias',
+            'status' => Gift::STATUS_BOUGHT,
+            'budget' => 2028000,
+            'realisasi' => 2028000,
+        ]);
+        $this->actingAs($badar)->post('/gifts', [
+            'category' => 'Perlengkapan Ibadah',
+            'detail' => 'Sajadah travel',
+            'status' => Gift::STATUS_NOT_BOUGHT,
+            'budget' => 250000,
+        ]);
+
+        $response = $this->actingAs($badar)->get('/');
+
+        $response->assertOk()
+            ->assertSee('2 barang · 1 dibeli')
+            ->assertSeeInOrder([
+                'Sajadah travel',
+                'Serum wajah',
+                'Logam mulia 10 gram',
+                'Uang tunai hias',
+            ]);
+    }
+
     public function test_category_and_status_filters_work(): void
     {
         $this->seed(DatabaseSeeder::class);
         $riri = User::where('username', 'Riri')->firstOrFail();
 
         Gift::create([
-            'category' => 'Sepatu & Tas',
+            'category' => 'Tas & Dompet',
             'detail' => 'Tas pesta beige',
             'status' => Gift::STATUS_BOUGHT,
             'is_checked' => true,
@@ -150,7 +199,7 @@ class GiftManagementTest extends TestCase
         ]);
 
         Gift::create([
-            'category' => 'Skincare & Kosmetik',
+            'category' => 'Skincare',
             'detail' => 'Paket skincare lengkap',
             'status' => Gift::STATUS_IN_PROGRESS,
             'is_checked' => false,
@@ -158,7 +207,7 @@ class GiftManagementTest extends TestCase
         ]);
 
         $this->actingAs($riri)
-            ->get('/?category='.urlencode('Sepatu & Tas'))
+            ->get('/?category='.urlencode('Tas & Dompet'))
             ->assertOk()
             ->assertSee('Tas pesta beige')
             ->assertDontSee('Paket skincare lengkap');
@@ -170,13 +219,13 @@ class GiftManagementTest extends TestCase
             ->assertDontSee('Tas pesta beige');
     }
 
-    public function test_validation_rejects_invalid_gift_input(): void
+    public function test_validation_rejects_invalid_category_and_input(): void
     {
         $this->seed(DatabaseSeeder::class);
         $badar = User::where('username', 'Badar')->firstOrFail();
 
         $response = $this->actingAs($badar)->from('/')->post('/gifts', [
-            'category' => '',
+            'category' => 'Kategori Bebas Tidak Terdaftar',
             'detail' => '',
             'status' => 'Status Tidak Valid',
             'budget' => -500,
@@ -195,7 +244,7 @@ class GiftManagementTest extends TestCase
 
         // Badar adds an item
         $this->actingAs($badar)->post('/gifts', [
-            'category' => 'Pakaian & Busana',
+            'category' => 'Pakaian',
             'detail' => 'Kemeja batik pasangan',
             'status' => Gift::STATUS_NOT_BOUGHT,
             'brand' => 'Danar Hadi',
@@ -215,7 +264,7 @@ class GiftManagementTest extends TestCase
 
         // Riri updates status, checklist, budget, realisasi, and keterangan
         $this->actingAs($riri)->put("/gifts/{$gift->id}", [
-            'category' => 'Pakaian & Busana',
+            'category' => 'Pakaian',
             'detail' => 'Kemeja batik tulis pasangan',
             'status' => Gift::STATUS_BOUGHT,
             'brand' => 'Danar Hadi',

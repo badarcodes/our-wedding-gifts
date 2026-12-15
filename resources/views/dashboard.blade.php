@@ -115,43 +115,55 @@
 
     {{-- Category & Status Filter Bar --}}
     <section aria-label="Filter daftar barang" class="flex flex-col gap-3 rounded-2xl border border-[#E6DFD6] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex flex-wrap items-center gap-2">
-            <a
-                href="{{ route('dashboard', array_filter(['status' => $selectedStatus])) }}"
-                class="rounded-full border px-3 py-1 text-xs font-medium transition {{ $selectedCategory === '' ? 'border-[#26211E] bg-[#26211E] text-[#FAF8F5]' : 'border-[#E6DFD6] bg-[#FAF8F5] text-[#5A514B] hover:border-[#9A7B56]' }}"
-            >
-                Semua ({{ $summary['total_items'] }})
-            </a>
-
-            @foreach ($categoryCounts as $categoryName => $count)
-                <a
-                    href="{{ route('dashboard', array_filter(['category' => $categoryName, 'status' => $selectedStatus])) }}"
-                    class="rounded-full border px-3 py-1 text-xs font-medium transition {{ $selectedCategory === $categoryName ? 'border-[#26211E] bg-[#26211E] text-[#FAF8F5]' : 'border-[#E6DFD6] bg-[#FAF8F5] text-[#5A514B] hover:border-[#9A7B56]' }}"
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+                <label for="filter-category" class="text-xs font-medium text-[#6E655E] whitespace-nowrap">Kategori:</label>
+                <select
+                    id="filter-category"
+                    name="category"
+                    onchange="this.form.submit()"
+                    class="w-full sm:w-56 rounded-xl border border-[#DDD4C8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#26211E] focus:border-[#9A7B56] focus:outline-none"
                 >
-                    {{ $categoryName }} ({{ $count }})
-                </a>
-            @endforeach
-        </div>
+                    <option value="">Semua Kategori ({{ $summary['total_items'] }})</option>
+                    @foreach ($categories as $categoryOption)
+                        @php $count = $categoryCounts->get($categoryOption, 0); @endphp
+                        <option value="{{ $categoryOption }}" {{ $selectedCategory === $categoryOption ? 'selected' : '' }}>
+                            {{ $categoryOption }}{{ $count > 0 ? " ({$count})" : '' }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-        <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2 shrink-0">
-            @if ($selectedCategory !== '')
-                <input type="hidden" name="category" value="{{ $selectedCategory }}">
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+                <label for="filter-status" class="text-xs font-medium text-[#6E655E] whitespace-nowrap">Status:</label>
+                <select
+                    id="filter-status"
+                    name="status"
+                    onchange="this.form.submit()"
+                    class="w-full sm:w-44 rounded-xl border border-[#DDD4C8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#26211E] focus:border-[#9A7B56] focus:outline-none"
+                >
+                    <option value="">Semua Status</option>
+                    @foreach ($statuses as $statusOption)
+                        <option value="{{ $statusOption }}" {{ $selectedStatus === $statusOption ? 'selected' : '' }}>
+                            {{ $statusOption }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            @if ($selectedCategory !== '' || $selectedStatus !== '')
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="text-xs font-medium text-[#9A7B56] underline underline-offset-2 hover:text-[#26211E]"
+                >
+                    Reset Filter
+                </a>
             @endif
-            <label for="filter-status" class="text-xs font-medium text-[#6E655E]">Status:</label>
-            <select
-                id="filter-status"
-                name="status"
-                onchange="this.form.submit()"
-                class="rounded-xl border border-[#DDD4C8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-medium text-[#26211E] focus:border-[#9A7B56] focus:outline-none"
-            >
-                <option value="">Semua Status</option>
-                @foreach ($statuses as $statusOption)
-                    <option value="{{ $statusOption }}" {{ $selectedStatus === $statusOption ? 'selected' : '' }}>
-                        {{ $statusOption }}
-                    </option>
-                @endforeach
-            </select>
         </form>
+
+        <p class="text-xs text-[#8B8179]">
+            Dikelompokkan dalam <span class="font-medium text-[#26211E]">{{ $groupedGifts->count() }}</span> kategori aktif
+        </p>
     </section>
 
     {{-- Gift Items Table & Mobile Cards --}}
@@ -207,7 +219,7 @@
             document.body.classList.remove('overflow-hidden');
         }
 
-        function openCreateModal() {
+        function openCreateModal(defaultCategory = '') {
             giftModalTitle.textContent = 'Tambah Barang Seserahan';
             giftSubmitBtn.textContent = 'Simpan Barang';
             giftForm.action = storeUrl;
@@ -215,7 +227,7 @@
             giftFormMode.value = 'create';
             giftEditId.value = '';
 
-            categoryInput.value = '';
+            categoryInput.value = defaultCategory || '';
             detailInput.value = '';
             statusSelect.value = @json(Gift::STATUS_NOT_BOUGHT);
             brandInput.value = '';
@@ -225,7 +237,11 @@
             checkedInput.checked = false;
 
             openModal(giftModal);
-            categoryInput.focus();
+            if (categoryInput.value) {
+                detailInput.focus();
+            } else {
+                categoryInput.focus();
+            }
         }
 
         function openEditModal(button) {
@@ -251,7 +267,9 @@
         }
 
         document.querySelectorAll('[data-open-create]').forEach(function (btn) {
-            btn.addEventListener('click', openCreateModal);
+            btn.addEventListener('click', function () {
+                openCreateModal(btn.dataset.defaultCategory || '');
+            });
         });
 
         document.querySelectorAll('[data-open-edit]').forEach(function (btn) {
