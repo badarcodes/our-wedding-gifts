@@ -7,6 +7,9 @@
 
     <title>@hasSection('title')@yield('title') — {{ config('app.name', 'Our Wedding Gifts') }}@else{{ config('app.name', 'Our Wedding Gifts') }}@endif</title>
 
+    <link rel="icon" type="image/x-icon" href="{{ asset('logo.ico') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('logo.ico') }}">
+
     @fonts
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
