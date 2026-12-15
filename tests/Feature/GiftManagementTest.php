@@ -186,4 +186,70 @@ class GiftManagementTest extends TestCase
         $response->assertSessionHasErrors(['category', 'detail', 'status', 'budget']);
         $this->assertDatabaseCount('gifts', 0);
     }
+
+    public function test_both_users_see_and_modify_the_exact_same_shared_list(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $badar = User::where('username', 'Badar')->firstOrFail();
+        $riri = User::where('username', 'Riri')->firstOrFail();
+
+        // Badar adds an item
+        $this->actingAs($badar)->post('/gifts', [
+            'category' => 'Pakaian & Busana',
+            'detail' => 'Kemeja batik pasangan',
+            'status' => Gift::STATUS_NOT_BOUGHT,
+            'brand' => 'Danar Hadi',
+            'budget' => 1500000,
+            'realisasi' => '',
+            'notes_link' => 'Warna coklat sogan',
+        ])->assertRedirect(route('dashboard'));
+
+        $gift = Gift::firstOrFail();
+
+        // Riri sees the item added by Badar
+        $this->actingAs($riri)->get('/')
+            ->assertOk()
+            ->assertSee('Kemeja batik pasangan')
+            ->assertSee('Danar Hadi')
+            ->assertSee('Rp 1.500.000');
+
+        // Riri updates status, checklist, budget, realisasi, and keterangan
+        $this->actingAs($riri)->put("/gifts/{$gift->id}", [
+            'category' => 'Pakaian & Busana',
+            'detail' => 'Kemeja batik tulis pasangan',
+            'status' => Gift::STATUS_BOUGHT,
+            'brand' => 'Danar Hadi',
+            'budget' => 1600000,
+            'realisasi' => 1550000,
+            'notes_link' => 'Sudah dibungkus kotak seserahan',
+            'is_checked' => '1',
+        ])->assertRedirect(route('dashboard'));
+
+        // Badar reloads and sees every change made by Riri
+        $this->actingAs($badar)->get('/')
+            ->assertOk()
+            ->assertSee('Kemeja batik tulis pasangan')
+            ->assertSee('Sudah Dibeli')
+            ->assertSee('Rp 1.600.000')
+            ->assertSee('Rp 1.550.000')
+            ->assertSee('Sudah dibungkus kotak seserahan');
+
+        // Badar toggles checklist back to Belum Dibeli
+        $this->actingAs($badar)->patch("/gifts/{$gift->id}/toggle")
+            ->assertRedirect(route('dashboard'));
+
+        // Riri reloads and sees Belum Dibeli
+        $this->actingAs($riri)->get('/')
+            ->assertOk()
+            ->assertSee('Belum Dibeli');
+
+        // Riri deletes the item and Badar sees an empty list on reload
+        $this->actingAs($riri)->delete("/gifts/{$gift->id}")
+            ->assertRedirect(route('dashboard'));
+
+        $this->actingAs($badar)->get('/')
+            ->assertOk()
+            ->assertDontSee('Kemeja batik tulis pasangan')
+            ->assertSee('Daftar seserahan masih kosong');
+    }
 }

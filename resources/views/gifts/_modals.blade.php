@@ -42,7 +42,7 @@
         <form
             id="gift-form"
             method="POST"
-            action="{{ old('_form_mode') === 'edit' && old('_edit_id') ? route('gifts.update', old('_edit_id')) : route('gifts.store') }}"
+            action="{{ old('_form_mode') === 'edit' && ctype_digit((string) old('_edit_id')) ? route('gifts.update', old('_edit_id')) : route('gifts.store') }}"
             class="mt-5 space-y-4"
         >
             @csrf
