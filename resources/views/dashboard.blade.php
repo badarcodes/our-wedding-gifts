@@ -231,7 +231,7 @@
             detailInput.value = '';
             statusSelect.value = @json(Gift::STATUS_NOT_BOUGHT);
             brandInput.value = '';
-            budgetInput.value = '0';
+            budgetInput.value = '';
             realisasiInput.value = '';
             notesInput.value = '';
             checkedInput.checked = false;

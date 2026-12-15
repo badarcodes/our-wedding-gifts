@@ -131,9 +131,9 @@
                         type="number"
                         min="0"
                         step="1"
-                        value="{{ old('budget', 0) }}"
+                        value="{{ old('budget') }}"
                         required
-                        placeholder="0"
+                        placeholder="Masukkan nominal budget"
                         class="w-full rounded-xl border border-[#DDD4C8] bg-[#FAF8F5]/60 px-3.5 py-2.5 text-sm tabular-nums text-[#26211E] placeholder-[#A39A92] focus:border-[#9A7B56] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A7B56]/15"
                     >
                 </div>
